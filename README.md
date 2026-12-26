@@ -1,8 +1,8 @@
-\## Arcade style MiniGames in python made with pygame
+## Arcade style MiniGames in python made with pygame
 
 
 
-\# Programs:
+# Programs:
 
 ```
 
@@ -16,7 +16,7 @@ BlockGame.py:  Click the blocks before they leave the screen Game
 
 
 
-\# How to run 
+# How to run 
 
 ```
 
