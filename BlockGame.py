@@ -8,10 +8,11 @@ import json
 
 
 class Controller():
-    def __init__(self,screen = Screen, players=None,font = font, font_colour = font_colour):
+    def __init__(self,screen = Screen, players=None,font = font, font_colour = font_colour,circles = None):
         self.font = font
         self.font_colour = font_colour
         self.players = players or []
+        self.circles = circles or []
         self.screen = Screen
         self.level = 1
         self.score = 0
@@ -54,7 +55,8 @@ class Controller():
         self.UpdateScoreText()
     def play(self,events):
         for player in self.players:
-            Draw_rect(Screen,player.Player_coulour,player.player)
+            player.draw()
+
         self.RenderScoreAndLevel()
         for player in self.players:
             Condition = player.play(events,self.screen.get_rect()) 
@@ -93,7 +95,7 @@ class Block():
     def Move(self):
         self.player.move_ip(self.speed)
     def Reset(self):
-        self.player.center = (400,300)
+        self.player.center = (Screen_width/2,Screen_height/2)
         self.Randomise_speed()
     def Restart(self):
         self.__init__()
@@ -101,7 +103,27 @@ class Block():
         self.Move()
         Lost = not self.CheckInsideBounds(screen)
         scored = self.CheckScoreAPoint(mouse,events)
+
         return (Lost,scored)
+    def draw(self):
+        Draw_rect(Screen,self.Player_coulour,self.player)
+class Circle(Block):
+    def __init__(self):
+        super().__init__()
+        self.Player_coulour = (255,0,0)
+    def draw(self):
+        pygame.draw.circle(Screen,self.Player_coulour,self.player.center,self.player.height/2)
+    def CheckScoreAPoint(self, mouse, events):
+        return super().CheckScoreAPoint(mouse, events)
+    def play(self,events,screen):
+        self.Move()
+        scored = not self.CheckInsideBounds(screen)
+        Lost = self.CheckScoreAPoint(mouse,events)
+        if scored:
+            self.__init__()
+        return (Lost,scored)
+    
+        
 def main():
     
     def go(new_state):
@@ -111,10 +133,10 @@ def main():
         return inner
     def HowManyPlayer(num):
         def inner():
-            nonlocal players
-            players.clear()
+            nonlocal Blocks
+            Blocks.clear()
             for i in range(num):
-                players.append(Block())
+                Blocks.append(Block())
         return inner
     with open("score.json","r") as f:
         data = json.load(f) 
@@ -139,8 +161,9 @@ def main():
     Menu1 = Menu(mouse,buttons = Menu_buttons, texts = Menu_texts)
     Credits_screen = Menu(buttons=[Button("Back to Menu",pos =(Screen_width/2,300),onclick = go("Menu"))],texts=Credits_texts)
 
-    players = [Block()]
-    Controls = Controller(players=players)
+    Blocks = [Block()]
+    Circles = [Circle()]
+    Controls = Controller(players=Blocks,circles=Circles)
     state = "Menu"
     run = True
     while run:

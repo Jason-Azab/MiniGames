@@ -41,7 +41,7 @@ def main():
             if event.type == pygame.KEYDOWN:
                 if event.key == pygame.K_SPACE:
                     if speed == 1:
-                        speed = 30
+                        speed = 1.5
                     else:
                         speed = 1
         Screen.fill((0,0,0))

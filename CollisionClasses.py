@@ -190,6 +190,7 @@ class WeirdBrick(TougherBrick):
             return None  # hit from above, so just bounce normally
 
         turn = random.choice([-2, 2])  # curve one way or the other
+        print("Curve", turn)
         other.speed = pygame.Vector2(0, other.speed.length())  # straight down
 
         def inner():
