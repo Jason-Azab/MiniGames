@@ -23,7 +23,10 @@ class Text():
         self.rect = self.text.get_rect(midtop = Position)
     def BlitToScreen(self):
         self.screen.blit(self.text, self.rect)
-    
+    def UpdateText(self,text):
+        self.text = font.render(text, True, font_colour)
+        self.rect = self.text.get_rect(midtop = self.rect.midtop)
+        
 
 class Button():
     def __init__(self,Text,pos=(0,0),onclick = None, font = pygame.font.Font(None, 48) , font_colour= font_colour,):

@@ -8,7 +8,7 @@ import json
 
 
 class Controller():
-    def __init__(self,screen = Screen, players=None,font = font, font_colour = font_colour,circles = None):
+    def __init__(self, players=None,font = font, font_colour = font_colour,circles = None):
         self.font = font
         self.font_colour = font_colour
         self.players = players or []
@@ -16,52 +16,39 @@ class Controller():
         self.screen = Screen
         self.level = 1
         self.score = 0
-        self.UpdateScoreText()
-        self.UpdateLevelText()
-    def UpdateScoreText(self):
+
+    def RenderScoreAndLevel(self):
         self.Score_font = self.font.render(f"Score: {self.score}", True, self.font_colour)
         self.Score_rect = self.Score_font.get_rect()
-    def UpdateLevelText(self):
         self.level_font = self.font.render(f"level: {self.level}", True, self.font_colour)
         self.level_rect = self.Score_font.get_rect()
-        self.level_rect.topright = (Screen_width,0)
-    def RenderScoreAndLevel(self):      
+        self.level_rect.topright = (Screen_width,0)  
         self.screen.blit(self.Score_font,self.Score_rect)
         self.screen.blit(self.level_font,self.level_rect)
-    def Update_Level(self):
+
+    def UpdateDifuculty(self):
         if self.score // self.level == 5:
             self.level += 1
-            self.UpdateLevelText()
-            return True
-        return False
-    def UpdateDifuculty(self):
-        if self.Update_Level():
             for player in self.players:
                 new_speed = player.Base_speed * (1 +1.2* math.log(self.level))
                 player.speed.scale_to_length(new_speed)
-                print(f"New speed: {player.speed.length()*FPS}")
 
     def Restart(self):
         self.level = 1
         self.score = 0
-        self.UpdateScoreText()
-        self.UpdateLevelText()
         for player in self.players:
                 player.Restart()
-        
-
-    def UpdateScore(self):
-        self.score += 1
-        self.UpdateScoreText()
+    
     def play(self,events):
         for player in self.players:
             player.draw()
 
         self.RenderScoreAndLevel()
+        
         for player in self.players:
             Condition = player.play(events,self.screen.get_rect()) 
             if Condition[1]:
-                self.UpdateScore()
+                self.score += 1
                 self.UpdateDifuculty()
             if Condition[0]:
                 return "Lost"
@@ -71,19 +58,17 @@ class Controller():
         
 class Block():
     def __init__(self):
-        self.player = pygame.Rect(0,0,100,100)
-        self.Player_coulour = (0,255,0)
+        self.rect = pygame.Rect(0,0,100,100)
+        self.rect_coulour = (0,255,0)
         self.Base_speed = 150/FPS  
         self.speed = self.Base_speed * pygame.math.Vector2(1,1)
         self.Reset()
-    def CheckcollisionWithMouse(self, mouse):
-        return self.player.collidepoint((mouse.get_pos()))
-    
+ 
     def CheckInsideBounds(self,screen_rect):
-        return screen_rect.collidepoint(self.player.center)
+        return screen_rect.collidepoint(self.rect.center)
     
-    def CheckScoreAPoint(self,mouse,events):
-        if self.CheckcollisionWithMouse(mouse):
+    def GotClicked(self,mouse,events):
+        if self.rect.collidepoint((mouse.get_pos())):
             for event in events:
                 if event.type == pygame.MOUSEBUTTONDOWN:
                     if event.button == 1: 
@@ -93,36 +78,47 @@ class Block():
     def Randomise_speed(self):
         self.speed = self.speed.rotate((random.uniform(0, 360)))
     def Move(self):
-        self.player.move_ip(self.speed)
+        self.rect.move_ip(self.speed)
     def Reset(self):
-        self.player.center = (Screen_width/2,Screen_height/2)
+        self.rect.center = (Screen_width/2,Screen_height/2)
         self.Randomise_speed()
     def Restart(self):
         self.__init__()
+    
     def play(self,events,screen):
         self.Move()
         Lost = not self.CheckInsideBounds(screen)
-        scored = self.CheckScoreAPoint(mouse,events)
+        scored = self.GotClicked(mouse,events)
 
         return (Lost,scored)
+    
     def draw(self):
-        Draw_rect(Screen,self.Player_coulour,self.player)
+        Draw_rect(Screen,self.rect_coulour,self.rect)
+        
+        
 class Circle(Block):
     def __init__(self):
         super().__init__()
-        self.Player_coulour = (255,0,0)
+        self.rect_coulour = (255,0,0)
+        self.timer = 0
     def draw(self):
-        pygame.draw.circle(Screen,self.Player_coulour,self.player.center,self.player.height/2)
-    def CheckScoreAPoint(self, mouse, events):
-        return super().CheckScoreAPoint(mouse, events)
+        pygame.draw.circle(Screen,self.rect_coulour,self.rect.center,self.rect.height/2)
+
     def play(self,events,screen):
         self.Move()
         scored = not self.CheckInsideBounds(screen)
-        Lost = self.CheckScoreAPoint(mouse,events)
+        Lost = self.GotClicked(mouse,events)
+        self.timer += 1
+        if self.timer >= 60:
+            self.Randomise_speed()
+            self.timer = 0
+        
         if scored:
-            self.__init__()
+            self.Reset()
         return (Lost,scored)
     
+      
+      
         
 def main():
     
@@ -161,9 +157,8 @@ def main():
     Menu1 = Menu(mouse,buttons = Menu_buttons, texts = Menu_texts)
     Credits_screen = Menu(buttons=[Button("Back to Menu",pos =(Screen_width/2,300),onclick = go("Menu"))],texts=Credits_texts)
 
-    Blocks = [Block()]
-    Circles = [Circle()]
-    Controls = Controller(players=Blocks,circles=Circles)
+    Blocks = [Block(),Circle()]
+    Controls = Controller(players=Blocks)
     state = "Menu"
     run = True
     while run:

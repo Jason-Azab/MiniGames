@@ -222,7 +222,7 @@ class SuperDuperBrick(WeirdBrick):
         turn = random.choice([(1,1),(-1,1),(0,2)])
         other.speed = pygame.Vector2(0,0)
         def inner():
-            other.speed += pygame.Vector2(turn)*0.25
+            other.speed += pygame.Vector2(turn)
         return inner
 class ComboBrick(WeirdBrick):
     def Special_effect(self, other):
