@@ -1,6 +1,7 @@
 import sys
+from tabnanny import check
 import pygame
-from helper import Clock,Screen,Menu,Text,FPS, Screen_width,font_colour,mouse,display,Screen_height
+from helper import Clock,Screen,Menu,Text,FPS, Screen_width,display,Screen_height,check_quit
 from CollisionClasses import KinematicObject,GameObject,Breakable,Player,TileSize
 from Maps import load_map, Maps
 
@@ -71,11 +72,7 @@ def main():
             b.draw()
             
         display.update()
-        for event in events:
-                if event.type == pygame.QUIT:
-                    run = False
-                    pygame.quit()
-                    sys.exit()
+        check_quit(events)
         
         Clock.tick(FPS*speed)
 if __name__ == "__main__":

@@ -1,11 +1,14 @@
 import pygame
 import math
 import random
-from helper import Screen_height,Clock, Text,Button,Menu, Screen_width,font_colour,Screen, Screen_width,Draw_rect,mouse,font,FPS
+import itertools
+
+from helper import Screen_height,Clock, Text,Button,Menu, Screen_width,font_colour,Screen, Screen_width,Draw_rect,mouse,font,FPS,check_quit
 import sys
 import json
 
-
+ScaleImage = pygame.transform.scale
+LoadImage = pygame.image.load
 
 class Controller():
     def __init__(self, players=None,font = font, font_colour = font_colour,circles = None):
@@ -99,19 +102,40 @@ class Block():
 class Circle(Block):
     def __init__(self):
         super().__init__()
+        self.Base_speed = self.Base_speed*2
+        self.speed = self.Base_speed * pygame.math.Vector2(1,1)
         self.rect_coulour = (255,0,0)
-        self.timer = 0
-    def draw(self):
-        pygame.draw.circle(Screen,self.rect_coulour,self.rect.center,self.rect.height/2)
+        self.Current_timer = 0
+        self.DeltaTime = 0
+        self.image_sprite = [
+                                ScaleImage(LoadImage(f"Sprites/Angry Faces{i}.png").convert_alpha(), (100, 100)) for i in range(1,6)
+                            ]
+        self.frames = itertools.cycle(self.image_sprite)
+        self.CurrentImage = next(self.frames)
 
+        
+    def draw(self):
+        Screen.blit(self.CurrentImage,self.rect)
+    def Reset(self):
+        self.rect.center = (Screen_width/2,Screen_height/2)
+    def SetDirection(self):
+        mouse_pos = pygame.Vector2(mouse.get_pos())
+        direction = mouse_pos - self.rect.center
+        direction.scale_to_length(self.Base_speed)
+        self.speed = direction
     def play(self,events,screen):
         self.Move()
         scored = not self.CheckInsideBounds(screen)
         Lost = self.GotClicked(mouse,events)
-        self.timer += 1
-        if self.timer >= 60:
-            self.Randomise_speed()
-            self.timer = 0
+        self.Current_timer += 1
+        self.DeltaTime = self.Current_timer % 8
+        if self.Current_timer >= 60:
+            self.SetDirection()
+            self.Current_timer = 0
+
+        elif self.DeltaTime == 7 and self.Current_timer < 50: 
+            self.CurrentImage = next(self.frames)
+            
         
         if scored:
             self.Reset()
@@ -133,6 +157,7 @@ def main():
             Blocks.clear()
             for i in range(num):
                 Blocks.append(Block())
+                Blocks.append(Circle())
         return inner
     with open("score.json","r") as f:
         data = json.load(f) 
@@ -199,11 +224,7 @@ def main():
             Credits_screen.RenderMenu(events)
             
             
-        for event in events:
-            if event.type == pygame.QUIT:
-                run = False
-                pygame.quit()
-                sys.exit()
+        check_quit(events)
         
             
 

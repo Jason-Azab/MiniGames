@@ -3,7 +3,7 @@ import sys
 import pygame
 import BlockGame
 import Collisions
-from helper import Screen_height,Button,Menu,Text, Screen_width,font_colour,Screen, Screen_width,Draw_rect,mouse
+from helper import Button,Menu,Text, Screen_width,Screen, Screen_width,check_quit
 run = True
 
 texts = [Text("Menu",(Screen_width/2,0),font=pygame.font.Font(None,80)),
@@ -16,10 +16,6 @@ while run:
     Screen.fill((0,0,0))
     events = pygame.event.get()
     Main_Menu.RenderMenu(events=events)
-    for event in events:
-            if event.type == pygame.QUIT:
-                run = False
-                pygame.quit()
-                sys.exit()
+    check_quit(events)
     
     pygame.display.update()

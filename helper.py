@@ -1,5 +1,5 @@
 import pygame 
-
+import sys
 #Pygame setup
 pygame.init()
 FPS = 60
@@ -16,6 +16,11 @@ display = pygame.display
 Clock = pygame.time.Clock()
 
 
+def check_quit(events):
+    for event in events:
+        if event.type == pygame.QUIT:
+            pygame.quit()
+            sys.exit()
 class Text():
     def __init__(self,text,Position,Screen= Screen,font=font,font_colour=font_colour):
         self.screen = Screen
